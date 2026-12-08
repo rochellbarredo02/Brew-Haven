@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brew Haven | Online Coffee Shop</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#" data-view="shop">☕ Brew Haven</a>
+
+  <nav id="mainNav" class="hidden">
+    <button class="nav-link active" data-view="shop">Shop</button>
+    <button class="nav-link" data-view="myOrders">My Orders</button>
+    <button class="nav-link" data-view="account">My Account</button>
+    <button class="nav-link admin-only hidden" data-view="admin">
+      Admin Dashboard
+    </button>
+  </nav>
+
+  <div class="header-actions">
+    <span id="userGreeting"></span>
+    <button id="cartButton" class="cart-button hidden">
+      Cart <span id="cartCount">0</span>
+    </button>
+    <button id="logoutButton" class="btn btn-outline hidden">
+      Log out
+    </button>
+  </div>
+</header>
+
+<main>
+
+  <!-- LOGIN AND REGISTRATION -->
+  <section id="authView" class="auth-layout">
+
+    <div class="auth-art">
+      <div>
+        <span class="eyebrow">YOUR DAILY COFFEE RITUAL</span>
+        <h1>Good days start with good coffee.</h1>
+        <p>
+          Freshly brewed favorites, made with care
+          and delivered to your happy place.
+        </p>
+        <div class="coffee-cup">☕</div>
+      </div>
+    </div>
+
+    <div class="auth-panel">
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth="login">
+          Login
+        </button>
+        <button class="auth-tab" data-auth="register">
+          Create Account
+        </button>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <h2>Welcome Back!</h2>
+        <p class="muted">Log in to order your coffee favorites.</p>
+
+        <label>Email Address</label>
+        <input id="loginEmail" type="email" required
+          placeholder="you@example.com">
+
+        <label>Password</label>
+        <input id="loginPassword" type="password" required
+          placeholder="Enter password">
+
+        <button class="btn btn-primary full" type="submit">
+          Login
+        </button>
+
+        <p class="form-note">
+          Demo Admin: admin@brewhaven.com<br>
+          Password: admin123
+        </p>
+      </form>
+
+      <form id="registerForm" class="auth-form hidden">
+        <h2>Create Account</h2>
+        <p class="muted">Join Brew Haven today!</p>
+
+        <label>Full Name</label>
+        <input id="registerName" required placeholder="Your name">
+
+        <label>Email Address</label>
+        <input id="registerEmail" type="email" required
+          placeholder="you@example.com">
+
+        <label>Password</label>
+        <input id="registerPassword" type="password"
+          minlength="6" required placeholder="At least 6 characters">
+
+        <button class="btn btn-primary full" type="submit">
+          Register
+        </button>
+      </form>
+
+      <p id="authMessage" class="message"></p>
+    </div>
+  </section>
+
+  <!-- CUSTOMER SHOP -->
+  <section id="shopView" class="page hidden">
+
+    <div class="hero">
+      <div>
+        <span class="eyebrow">BREWED FRESH. SERVED WITH LOVE.</span>
+        <h1>Your coffee break is calling.</h1>
+        <p>Discover handcrafted drinks and cozy bites.</p>
+        <a href="#menu" class="btn btn-light">Explore Menu</a>
+      </div>
+
+      <div class="hero-cup">☕</div>
+    </div>
+
+    <div class="section-heading" id="menu">
+      <div>
+        <span class="eyebrow">MADE FOR YOU</span>
+        <h2>Our Menu</h2>
+      </div>
+
+      <input id="searchInput" class="search"
+        placeholder="Search the menu...">
+    </div>
+
+    <div id="categoryFilters" class="filters"></div>
+
+    <div id="productGrid" class="product-grid"></div>
+  </section>
+
+  <!-- CUSTOMER ORDERS -->
+  <section id="myOrdersView" class="page hidden">
+    <div class="page-heading">
+      <span class="eyebrow">YOUR BREW HAVEN ACTIVITY</span>
+      <h1>My Orders</h1>
+      <p class="muted">Track your orders and order history.</p>
+    </div>
+
+    <div id="customerOrders" class="orders-list"></div>
+  </section>
+
+  <!-- CUSTOMER ACCOUNT -->
+  <section id="accountView" class="page hidden">
+    <div class="page-heading">
+      <span class="eyebrow">ACCOUNT DETAILS</span>
+      <h1>My Account</h1>
+    </div>
+
+    <div class="account-card">
+      <div class="avatar" id="accountAvatar">B</div>
+      <div class="account-details">
+        <h2 id="accountName"></h2>
+        <p id="accountEmail" class="muted"></p>
+        <span class="role-pill">Customer Account</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN DASHBOARD -->
+  <section id="adminView" class="page hidden">
+
+    <div class="page-heading admin-heading">
+      <div>
+        <span class="eyebrow">BREW HAVEN MANAGEMENT</span>
+        <h1>Admin Dashboard</h1>
+        <p class="muted">Manage products and customer orders.</p>
+      </div>
+      <span class="admin-label">ADMIN ACCESS</span>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span>Total Orders</span>
+        <strong id="statOrders">0</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>Customers</span>
+        <strong id="statCustomers">0</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>Products</span>
+        <strong id="statProducts">0</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>Completed Sales</span>
+        <strong id="statSales">₱0.00</strong>
+      </div>
+    </div>
+
+    <div class="admin-columns">
+
+      <div class="panel">
+        <h2>Manage Products</h2>
+
+        <form id="productForm" class="product-form">
+          <input id="productName" required placeholder="Product name">
+
+          <input id="productPrice" type="number"
+            min="1" required placeholder="Price">
+
+          <select id="productCategory">
+            <option>Coffee</option>
+            <option>Non-Coffee</option>
+            <option>Pastries</option>
+          </select>
+
+          <input id="productEmoji" placeholder="Emoji (☕)">
+
+          <button class="btn btn-primary" type="submit">
+            Add Product
+          </button>
+        </form>
+
+        <div id="adminProducts"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Customer Orders</h2>
+        <button id="refreshAdmin" class="text-button">Refresh</button>
+        <div id="adminOrders" class="orders-list compact"></div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- CART -->
+<div id="cartDrawer" class="drawer-backdrop hidden">
+  <aside class="cart-drawer">
+
+    <div class="drawer-header">
+      <h2>Your Cart</h2>
+      <button id="closeCart" class="close-button">×</button>
+    </div>
+
+    <div id="cartItems" class="cart-items"></div>
+
+    <div class="cart-footer">
+      <div class="cart-total">
+        <span>Total</span>
+        <strong id="cartTotal">₱0.00</strong>
+      </div>
+
+      <form id="checkoutForm">
+        <label>Order Type</label>
+        <select id="orderType">
+          <option value="Pickup">Pickup</option>
+          <option value="Delivery">Delivery</option>
+        </select>
+
+        <label id="addressLabel" class="hidden">
+          Delivery Address
+          <input id="deliveryAddress"
+            placeholder="Enter your address">
+        </label>
+
+        <button class="btn btn-primary full" type="submit">
+          Place Order
+        </button>
+      </form>
+    </div>
+
+  </aside>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<footer>
+  <span>☕ Brew Haven</span>
+  <span>Made for your everyday coffee moments.</span>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
