@@ -79,8 +79,8 @@ function seedAdmin() {
     users.push({
       id: "admin",
       name: "Brew Haven Admin",
-      email: "admin@brewhaven.com",
-      password: "admin123",
+      email: "BrewHaven@gmail.com",
+      password: "BrewHaven123",
       role: "admin"
     });
 
