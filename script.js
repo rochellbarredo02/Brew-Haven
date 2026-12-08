@@ -1,6 +1,8 @@
-use strict";
+"use strict";
 
-/* BREW HAVEN - ONLINE COFFEE SHOP */
+/* =====================================
+   BREW HAVEN - ONLINE COFFEE SHOP
+===================================== */
 
 const KEYS = {
   users: "brewHaven.users",
@@ -9,22 +11,26 @@ const KEYS = {
   session: "brewHaven.session"
 };
 
+const ADMIN_EMAIL = "admin@gmail.com";
+const ADMIN_PASSWORD = "admin2026";
+
 const DEFAULT_PRODUCTS = [
-  {id:"p1",name:"Classic Americano",price:95,category:"Coffee",emoji:"☕"},
-  {id:"p2",name:"Spanish Latte",price:135,category:"Coffee",emoji:"🥛"},
-  {id:"p3",name:"Caramel Macchiato",price:145,category:"Coffee",emoji:"🧋"},
-  {id:"p4",name:"Cafe Mocha",price:140,category:"Coffee",emoji:"🍫"},
-  {id:"p5",name:"Matcha Latte",price:145,category:"Non-Coffee",emoji:"🍵"},
-  {id:"p6",name:"Strawberry Milk",price:120,category:"Non-Coffee",emoji:"🍓"},
-  {id:"p7",name:"Butter Croissant",price:85,category:"Pastries",emoji:"🥐"},
-  {id:"p8",name:"Chocolate Muffin",price:75,category:"Pastries",emoji:"🧁"}
+  { id: "p1", name: "Classic Americano", price: 95, category: "Coffee", emoji: "☕" },
+  { id: "p2", name: "Spanish Latte", price: 135, category: "Coffee", emoji: "🥛" },
+  { id: "p3", name: "Caramel Macchiato", price: 145, category: "Coffee", emoji: "🧋" },
+  { id: "p4", name: "Cafe Mocha", price: 140, category: "Coffee", emoji: "🍫" },
+  { id: "p5", name: "Matcha Latte", price: 145, category: "Non-Coffee", emoji: "🍵" },
+  { id: "p6", name: "Strawberry Milk", price: 120, category: "Non-Coffee", emoji: "🍓" },
+  { id: "p7", name: "Butter Croissant", price: 85, category: "Pastries", emoji: "🥐" },
+  { id: "p8", name: "Chocolate Muffin", price: 75, category: "Pastries", emoji: "🧁" }
 ];
 
 const $ = id => document.getElementById(id);
 
 function read(key, fallback) {
   try {
-    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+    const value = JSON.parse(localStorage.getItem(key));
+    return value ?? fallback;
   } catch {
     return fallback;
   }
@@ -35,12 +41,16 @@ function write(key, value) {
 }
 
 let users = read(KEYS.users, []);
-let products = read(KEYS.products, null) || DEFAULT_PRODUCTS;
+let products = read(KEYS.products, DEFAULT_PRODUCTS);
 let orders = read(KEYS.orders, []);
 let currentUser = read(KEYS.session, null);
 
 let cart = [];
 let activeCategory = "All";
+
+/* =====================================
+   SAVE AND HELPER FUNCTIONS
+===================================== */
 
 function saveAll() {
   write(KEYS.users, users);
@@ -53,53 +63,61 @@ function money(value) {
 }
 
 function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, c => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  }[c]));
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[character]));
 }
 
 function toast(message) {
-  const el = $("toast");
-  el.textContent = message;
-  el.classList.add("show");
+  const element = $("toast");
+
+  element.textContent = message;
+  element.classList.add("show");
 
   setTimeout(() => {
-    el.classList.remove("show");
+    element.classList.remove("show");
   }, 2400);
 }
 
-/* CREATE ADMIN ACCOUNT */
+/* =====================================
+   ADMIN ACCOUNT
+===================================== */
 
 function seedAdmin() {
-    let admin = users.find(u => u.role === "admin");
+  let admin = users.find(user => user.role === "admin");
 
-    if (admin) {
-        admin.email = "admin@gmail.com";
-        admin.password = "admin2026";
-    } else {
-        users.push({
-            id: "admin",
-            name: "Brew Haven Admin",
-            email: "admin@gmail.com",
-            password: "admin2026",
-            role: "admin"
-        });
-    }
+  if (!admin) {
+    admin = {
+      id: "admin",
+      name: "Brew Haven Admin",
+      email: ADMIN_EMAIL,
+      password: ADMIN_PASSWORD,
+      role: "admin"
+    };
 
-    saveAll();
+    users.push(admin);
+  } else {
+    admin.email = ADMIN_EMAIL;
+    admin.password = ADMIN_PASSWORD;
+    admin.name = "Brew Haven Admin";
+  }
+
+  saveAll();
 }
 
-/* LOGIN AND REGISTER */
+/* =====================================
+   LOGIN AND REGISTER
+===================================== */
 
 function showAuth(tab = "login") {
   $("authView").classList.remove("hidden");
 
-  document.querySelectorAll(".page").forEach(el => {
-    el.classList.add("hidden");
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.add("hidden");
   });
 
   $("mainNav").classList.add("hidden");
@@ -113,7 +131,10 @@ function showAuth(tab = "login") {
 
 function switchAuth(tab) {
   document.querySelectorAll(".auth-tab").forEach(button => {
-    button.classList.toggle("active", button.dataset.auth === tab);
+    button.classList.toggle(
+      "active",
+      button.dataset.auth === tab
+    );
   });
 
   $("loginForm").classList.toggle("hidden", tab !== "login");
@@ -123,7 +144,7 @@ function switchAuth(tab) {
 }
 
 function updateHeader() {
-  const logged = !!currentUser;
+  const logged = Boolean(currentUser);
 
   $("authView").classList.toggle("hidden", logged);
   $("mainNav").classList.toggle("hidden", !logged);
@@ -139,8 +160,8 @@ function updateHeader() {
     ? Hi, ${currentUser.name.split(" ")[0]}
     : "";
 
-  document.querySelectorAll(".admin-only").forEach(el => {
-    el.classList.toggle(
+  document.querySelectorAll(".admin-only").forEach(element => {
+    element.classList.toggle(
       "hidden",
       !logged || currentUser.role !== "admin"
     );
@@ -148,14 +169,13 @@ function updateHeader() {
 }
 
 function login(email, password) {
-  const user = users.find(u =>
-    u.email.toLowerCase() === email.toLowerCase() &&
-    u.password === password
+  const user = users.find(user =>
+    user.email.toLowerCase() === email.toLowerCase() &&
+    user.password === password
   );
 
   if (!user) {
-    $("authMessage").textContent =
-      "Incorrect email or password.";
+    $("authMessage").textContent = "Incorrect email or password.";
     return;
   }
 
@@ -168,9 +188,17 @@ function login(email, password) {
 
   write(KEYS.session, currentUser);
 
+  $("authMessage").textContent = "";
+
   updateHeader();
 
-  navigate(user.role === "admin" ? "admin" : "shop");
+  if (user.role === "admin") {
+    navigate("admin");
+    toast("Welcome to Admin Dashboard!");
+  } else {
+    navigate("shop");
+    toast("Welcome to Brew Haven!");
+  }
 }
 
 function register(event) {
@@ -180,11 +208,22 @@ function register(event) {
   const email = $("registerEmail").value.trim();
   const password = $("registerPassword").value;
 
-  if (users.some(u =>
-    u.email.toLowerCase() === email.toLowerCase()
-  )) {
-    $("authMessage").textContent =
-      "That email is already registered.";
+  if (!name || !email || !password) {
+    $("authMessage").textContent = "Please complete all fields.";
+    return;
+  }
+
+  if (password.length < 6) {
+    $("authMessage").textContent = "Password must be at least 6 characters.";
+    return;
+  }
+
+  const existingUser = users.some(user =>
+    user.email.toLowerCase() === email.toLowerCase()
+  );
+
+  if (existingUser) {
+    $("authMessage").textContent = "That email is already registered.";
     return;
   }
 
@@ -201,13 +240,16 @@ function register(event) {
 
   $("registerForm").reset();
 
-  toast("Account created successfully!");
-
   switchAuth("login");
+
   $("loginEmail").value = email;
+
+  toast("Account created successfully!");
 }
 
-/* PAGE NAVIGATION */
+/* =====================================
+   PAGE NAVIGATION
+===================================== */
 
 function navigate(view) {
   if (!currentUser) {
@@ -222,15 +264,18 @@ function navigate(view) {
 
   $("authView").classList.add("hidden");
 
-  document.querySelectorAll(".page").forEach(el => {
-    el.classList.add("hidden");
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.add("hidden");
   });
 
   const target = $(view + "View");
 
-  if (target) {
-    target.classList.remove("hidden");
+  if (!target) {
+    showAuth();
+    return;
   }
+
+  target.classList.remove("hidden");
 
   document.querySelectorAll(".nav-link").forEach(button => {
     button.classList.toggle(
@@ -244,50 +289,53 @@ function navigate(view) {
   if (view === "account") renderAccount();
   if (view === "admin") renderAdmin();
 
-  window.scrollTo({top:0, behavior:"smooth"});
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
 
-/* PRODUCTS */
+/* =====================================
+   PRODUCTS
+===================================== */
 
 function renderProducts() {
   const categories = [
     "All",
-    ...new Set(products.map(p => p.category))
+    ...new Set(products.map(product => product.category))
   ];
 
-  $("categoryFilters").innerHTML = categories.map(c => `
+  $("categoryFilters").innerHTML = categories.map(category => `
     <button class="filter-btn ${
-      activeCategory === c ? "active" : ""
-    }" data-category="${escapeHTML(c)}">
-      ${escapeHTML(c)}
+      activeCategory === category ? "active" : ""
+    }" data-category="${escapeHTML(category)}">
+      ${escapeHTML(category)}
     </button>
   `).join("");
 
   const query = $("searchInput").value.trim().toLowerCase();
 
-  const list = products.filter(p =>
+  const filteredProducts = products.filter(product =>
     (activeCategory === "All" ||
-      p.category === activeCategory) &&
-    p.name.toLowerCase().includes(query)
+      product.category === activeCategory) &&
+    product.name.toLowerCase().includes(query)
   );
 
-  $("productGrid").innerHTML = list.length
-    ? list.map(p => `
+  $("productGrid").innerHTML = filteredProducts.length
+    ? filteredProducts.map(product => `
       <article class="product-card">
         <div class="product-art">
-          ${escapeHTML(p.emoji || "☕")}
+          ${escapeHTML(product.emoji || "☕")}
         </div>
 
         <div class="product-info">
-          <small>${escapeHTML(p.category)}</small>
-
-          <h3>${escapeHTML(p.name)}</h3>
+          <small>${escapeHTML(product.category)}</small>
+          <h3>${escapeHTML(product.name)}</h3>
 
           <div class="product-bottom">
-            <span class="price">${money(p.price)}</span>
+            <span class="price">${money(product.price)}</span>
 
-            <button class="add-btn"
-              data-add="${p.id}">
+            <button class="add-btn" data-add="${escapeHTML(product.id)}">
               +
             </button>
           </div>
@@ -297,10 +345,12 @@ function renderProducts() {
     : <p class="muted">No products found.</p>;
 }
 
-/* SHOPPING CART */
+/* =====================================
+   SHOPPING CART
+===================================== */
 
 function addToCart(id) {
-  const product = products.find(p => p.id === id);
+  const product = products.find(item => item.id === id);
 
   if (!product) return;
 
@@ -309,7 +359,10 @@ function addToCart(id) {
   if (existing) {
     existing.qty++;
   } else {
-    cart.push({...product, qty:1});
+    cart.push({
+      ...product,
+      qty: 1
+    });
   }
 
   updateCart();
@@ -317,14 +370,14 @@ function addToCart(id) {
 }
 
 function changeQty(id, delta) {
-  const item = cart.find(x => x.id === id);
+  const item = cart.find(product => product.id === id);
 
   if (!item) return;
 
   item.qty += delta;
 
   if (item.qty <= 0) {
-    cart = cart.filter(x => x.id !== id);
+    cart = cart.filter(product => product.id !== id);
   }
 
   updateCart();
@@ -332,16 +385,14 @@ function changeQty(id, delta) {
 
 function updateCart() {
   $("cartCount").textContent = cart.reduce(
-    (sum, item) => sum + item.qty, 0
+    (total, item) => total + item.qty,
+    0
   );
 
   $("cartItems").innerHTML = cart.length
     ? cart.map(item => `
       <div class="cart-row">
-
-        <span class="cart-emoji">
-          ${escapeHTML(item.emoji)}
-        </span>
+        <span class="cart-emoji">${escapeHTML(item.emoji)}</span>
 
         <div class="cart-row-info">
           <strong>${escapeHTML(item.name)}</strong>
@@ -349,23 +400,25 @@ function updateCart() {
         </div>
 
         <div class="qty-controls">
-          <button data-qty="${item.id}" data-delta="-1">−</button>
+          <button data-qty="${escapeHTML(item.id)}" data-delta="-1">−</button>
           <b>${item.qty}</b>
-          <button data-qty="${item.id}" data-delta="1">+</button>
+          <button data-qty="${escapeHTML(item.id)}" data-delta="1">+</button>
         </div>
-
       </div>
     `).join("")
     : <p class="muted">Your cart is empty.</p>;
 
   const total = cart.reduce(
-    (sum, item) => sum + item.price * item.qty, 0
+    (sum, item) => sum + item.price * item.qty,
+    0
   );
 
   $("cartTotal").textContent = money(total);
 }
 
-/* CHECKOUT */
+/* =====================================
+   CHECKOUT
+===================================== */
 
 function checkout(event) {
   event.preventDefault();
@@ -393,7 +446,8 @@ function checkout(event) {
   }));
 
   const total = items.reduce(
-    (sum, item) => sum + item.price * item.qty, 0
+    (sum, item) => sum + item.price * item.qty,
+    0
   );
 
   const newOrder = {
@@ -423,12 +477,14 @@ function checkout(event) {
   navigate("myOrders");
 }
 
-/* CUSTOMER ORDER HISTORY */
+/* =====================================
+   CUSTOMER ORDER HISTORY
+===================================== */
 
 function renderCustomerOrders() {
   const mine = orders
-    .filter(o => o.customerId === currentUser.id)
-    .sort((a,b) => b.createdAt - a.createdAt);
+    .filter(order => order.customerId === currentUser.id)
+    .sort((a, b) => b.createdAt - a.createdAt);
 
   $("customerOrders").innerHTML = mine.length
     ? mine.map(order => orderCard(order, false)).join("")
@@ -442,15 +498,14 @@ function renderCustomerOrders() {
     `;
 }
 
-function orderCard(order, admin) {
-  const statusClass = order.status.toLowerCase();
+function orderCard(order, isAdmin) {
+  const statusClass = String(order.status).toLowerCase();
 
   return `
     <article class="order-card">
-
       <div class="order-top">
         <div>
-          <h3>Order #${order.id.slice(-6)}</h3>
+          <h3>Order #${escapeHTML(order.id.slice(-6))}</h3>
 
           <div class="order-meta">
             ${escapeHTML(order.customerName)}
@@ -459,7 +514,7 @@ function orderCard(order, admin) {
           </div>
         </div>
 
-        <span class="status ${statusClass}">
+        <span class="status ${escapeHTML(statusClass)}">
           ${escapeHTML(order.status)}
         </span>
       </div>
@@ -477,12 +532,13 @@ function orderCard(order, admin) {
       <div class="order-top">
         <b>${money(order.total)}</b>
 
-        ${admin ? `
+        ${isAdmin ? `
           <div class="order-controls">
-            <select data-status="${order.id}">
-              ${["Pending","Preparing","Ready","Completed","Cancelled"]
+            <select data-status="${escapeHTML(order.id)}">
+              ${["Pending", "Preparing", "Ready", "Completed", "Cancelled"]
                 .map(status => `
-                  <option ${order.status === status ? "selected" : ""}>
+                  <option value="${status}"
+                    ${order.status === status ? "selected" : ""}>
                     ${status}
                   </option>
                 `).join("")}
@@ -490,12 +546,13 @@ function orderCard(order, admin) {
           </div>
         ` : ""}
       </div>
-
     </article>
   `;
 }
 
-/* CUSTOMER ACCOUNT */
+/* =====================================
+   CUSTOMER ACCOUNT
+===================================== */
 
 function renderAccount() {
   $("accountName").textContent = currentUser.name;
@@ -505,25 +562,30 @@ function renderAccount() {
     currentUser.name.trim().charAt(0).toUpperCase();
 }
 
-/* ADMIN DASHBOARD */
+/* =====================================
+   ADMIN DASHBOARD
+===================================== */
 
 function renderAdmin() {
+  if (!currentUser || currentUser.role !== "admin") {
+    return;
+  }
+
   $("statOrders").textContent = orders.length;
 
   $("statCustomers").textContent =
-    users.filter(u => u.role === "customer").length;
+    users.filter(user => user.role === "customer").length;
 
   $("statProducts").textContent = products.length;
 
   const sales = orders
-    .filter(o => o.status === "Completed")
-    .reduce((sum,o) => sum + o.total, 0);
+    .filter(order => order.status === "Completed")
+    .reduce((sum, order) => sum + order.total, 0);
 
   $("statSales").textContent = money(sales);
 
   $("adminProducts").innerHTML = products.map(product => `
     <div class="admin-product">
-
       <div>
         <b>
           ${escapeHTML(product.emoji)}
@@ -537,23 +599,24 @@ function renderAdmin() {
       </div>
 
       <button class="delete-btn"
-        data-delete-product="${product.id}">
+        data-delete-product="${escapeHTML(product.id)}">
         Delete
       </button>
-
     </div>
   `).join("");
 
-  const sorted = [...orders].sort(
-    (a,b) => b.createdAt - a.createdAt
+  const sortedOrders = [...orders].sort(
+    (a, b) => b.createdAt - a.createdAt
   );
 
-  $("adminOrders").innerHTML = sorted.length
-    ? sorted.map(order => orderCard(order, true)).join("")
+  $("adminOrders").innerHTML = sortedOrders.length
+    ? sortedOrders.map(order => orderCard(order, true)).join("")
     : <p class="muted">No customer orders yet.</p>;
 }
 
-/* EVENT LISTENERS */
+/* =====================================
+   EVENT LISTENERS
+===================================== */
 
 function bindEvents() {
 
@@ -564,6 +627,7 @@ function bindEvents() {
     });
   });
 
+  // Login
   $("loginForm").addEventListener("submit", event => {
     event.preventDefault();
 
@@ -573,11 +637,13 @@ function bindEvents() {
     );
   });
 
+  // Register
   $("registerForm").addEventListener("submit", register);
 
   // Navigation
   document.querySelectorAll("[data-view]").forEach(button => {
-    button.addEventListener("click", () => {
+    button.addEventListener("click", event => {
+      event.preventDefault();
       navigate(button.dataset.view);
     });
   });
@@ -595,12 +661,13 @@ function bindEvents() {
     toast("You have logged out.");
   });
 
-  // Cart
+  // Cart open
   $("cartButton").addEventListener("click", () => {
     $("cartDrawer").classList.remove("hidden");
     updateCart();
   });
 
+  // Cart close
   $("closeCart").addEventListener("click", () => {
     $("cartDrawer").classList.add("hidden");
   });
@@ -611,7 +678,7 @@ function bindEvents() {
     }
   });
 
-  // Add product to cart
+  // Add product
   $("productGrid").addEventListener("click", event => {
     const button = event.target.closest("[data-add]");
 
@@ -630,10 +697,10 @@ function bindEvents() {
     }
   });
 
-  // Search products
+  // Search
   $("searchInput").addEventListener("input", renderProducts);
 
-  // Quantity buttons
+  // Cart quantity
   $("cartItems").addEventListener("click", event => {
     const button = event.target.closest("[data-qty]");
 
@@ -647,16 +714,16 @@ function bindEvents() {
 
   // Delivery address
   $("orderType").addEventListener("change", () => {
-    $("addressLabel").classList.toggle(
-      "hidden",
-      $("orderType").value !== "Delivery"
-    );
+    const isDelivery = $("orderType").value === "Delivery";
+
+    $("addressLabel").classList.toggle("hidden", !isDelivery);
+    $("deliveryAddress").required = isDelivery;
   });
 
   // Checkout
   $("checkoutForm").addEventListener("submit", checkout);
 
-  // Browse menu from empty order history
+  // Browse menu
   $("customerOrders").addEventListener("click", event => {
     if (event.target.closest("[data-go-shop]")) {
       navigate("shop");
@@ -672,7 +739,10 @@ function bindEvents() {
     const category = $("productCategory").value;
     const emoji = $("productEmoji").value.trim() || "☕";
 
-    if (!name || price <= 0) return;
+    if (!name || !Number.isFinite(price) || price <= 0) {
+      toast("Please enter a valid product and price.");
+      return;
+    }
 
     products.push({
       id: "p" + Date.now(),
@@ -695,13 +765,10 @@ function bindEvents() {
 
     if (!button) return;
 
-    products = products.filter(
-      p => p.id !== button.dataset.deleteProduct
-    );
+    const id = button.dataset.deleteProduct;
 
-    cart = cart.filter(
-      p => p.id !== button.dataset.deleteProduct
-    );
+    products = products.filter(product => product.id !== id);
+    cart = cart.filter(item => item.id !== id);
 
     saveAll();
     renderAdmin();
@@ -717,7 +784,7 @@ function bindEvents() {
     if (!select) return;
 
     const order = orders.find(
-      o => o.id === select.dataset.status
+      item => item.id === select.dataset.status
     );
 
     if (order) {
@@ -730,48 +797,51 @@ function bindEvents() {
     }
   });
 
-  // Refresh admin
-  $("refreshAdmin").addEventListener("click", renderAdmin);
+  // Refresh dashboard
+  $("refreshAdmin").addEventListener("click", () => {
+    renderAdmin();
+    toast("Dashboard refreshed.");
+  });
 }
 
-/* INITIALIZE WEBSITE */
+/* =====================================
+   INITIALIZE WEBSITE
+===================================== */
 
-seedAdmin();
-bindEvents();
-updateHeader();
-updateCart();
+function initializeWebsite() {
+  seedAdmin();
+  bindEvents();
+  updateCart();
 
-if (currentUser) {
-
-  const found = users.find(u => u.id === currentUser.id);
-
-  if (found) {
-
-    currentUser = {
-      id: found.id,
-      name: found.name,
-      email: found.email,
-      role: found.role
-    };
-
-    write(KEYS.session, currentUser);
-
-    updateHeader();
-
-    navigate(
-      currentUser.role === "admin" ? "admin" : "shop"
+  if (currentUser) {
+    const foundUser = users.find(
+      user => user.id === currentUser.id
     );
 
-  } else {
+    if (foundUser) {
+      currentUser = {
+        id: foundUser.id,
+        name: foundUser.name,
+        email: foundUser.email,
+        role: foundUser.role
+      };
+
+      write(KEYS.session, currentUser);
+
+      updateHeader();
+
+      navigate(
+        currentUser.role === "admin" ? "admin" : "shop"
+      );
+
+      return;
+    }
 
     currentUser = null;
     localStorage.removeItem(KEYS.session);
-    showAuth();
-
   }
 
-} else {
-
   showAuth();
-
 }
+
+initializeWebsite();
