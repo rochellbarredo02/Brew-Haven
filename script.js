@@ -342,7 +342,7 @@ function renderProducts() {
         </div>
       </article>
     `).join("")
-    : <p class="muted">No products found.</p>;
+    : `<p class="muted">No products found.</p>`;
 }
 
 /* =====================================
