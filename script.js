@@ -75,17 +75,22 @@ function toast(message) {
 /* CREATE ADMIN ACCOUNT */
 
 function seedAdmin() {
-  if (!users.some(u => u.role === "admin")) {
-    users.push({
-      id: "admin",
-      name: "Brew Haven Admin",
-      email: "BrewHaven@gmail.com",
-      password: "BrewHaven123",
-      role: "admin"
-    });
+    let admin = users.find(u => u.role === "admin");
+
+    if (admin) {
+        admin.email = "admin@gmail.com";
+        admin.password = "admin2026";
+    } else {
+        users.push({
+            id: "admin",
+            name: "Brew Haven Admin",
+            email: "admin@gmail.com",
+            password: "admin2026",
+            role: "admin"
+        });
+    }
 
     saveAll();
-  }
 }
 
 /* LOGIN AND REGISTER */
